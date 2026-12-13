@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="shonarga_subscription_view_list" model="ir.ui.view">
+        <field name="name">shonarga.subscription.list</field>
+        <field name="model">shonarga.subscription</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancelled'" decoration-warning="state == 'paused'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="frequency"/>
+                <field name="delivery_slot"/>
+                <field name="amount_per_delivery" sum="Total per day"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="start_date"/>
+                <field name="pause_until" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'active'"
+                       decoration-warning="state == 'paused'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="shonarga_subscription_view_form" model="ir.ui.view">
+        <field name="name">shonarga.subscription.form</field>
+        <field name="model">shonarga.subscription</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_pause" type="object" string="Pause" invisible="state != 'active'"/>
+                    <button name="action_resume" type="object" string="Resume" class="btn-primary"
+                            invisible="state != 'paused'"/>
+                    <button name="action_cancel" type="object" string="Cancel Subscription"
+                            invisible="state == 'cancelled'"
+                            confirm="Stop this subscription? No more orders will be created."/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_orders" type="object" class="oe_stat_button" icon="fa-truck">
+                            <field name="order_count" widget="statinfo" string="Orders"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id"/>
+                            <field name="partner_shipping_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="frequency"/>
+                            <label for="mon" string="Weekdays" invisible="frequency != 'weekly'"/>
+                            <div class="d-flex gap-2" invisible="frequency != 'weekly'">
+                                <field name="mon"/><label for="mon"/>
+                                <field name="tue"/><label for="tue"/>
+                                <field name="wed"/><label for="wed"/>
+                                <field name="thu"/><label for="thu"/>
+                                <field name="fri"/><label for="fri"/>
+                                <field name="sat"/><label for="sat"/>
+                                <field name="sun"/><label for="sun"/>
+                            </div>
+                            <field name="delivery_slot"/>
+                            <field name="start_date"/>
+                            <field name="pause_until" invisible="state != 'paused'"/>
+                            <field name="amount_per_delivery"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Products" name="products">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="price_unit"/>
+                                    <field name="subtotal" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Skipped Days" name="skipped">
+                            <field name="skip_ids">
+                                <list editable="bottom">
+                                    <field name="date"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="shonarga_subscription_view_search" model="ir.ui.view">
+        <field name="name">shonarga.subscription.search</field>
+        <field name="model">shonarga.subscription</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <filter string="Active" name="active_subs" domain="[('state', '=', 'active')]"/>
+                <filter string="Paused" name="paused_subs" domain="[('state', '=', 'paused')]"/>
+                <group>
+                    <filter string="Delivery Slot" name="group_slot" context="{'group_by': 'delivery_slot'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_shonarga_subscription" model="ir.actions.act_window">
+        <field name="name">Milk Subscriptions</field>
+        <field name="res_model">shonarga.subscription</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_active_subs': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No milk subscriptions yet</p>
+            <p>Customers create these from the app. You can also add one here.</p>
+        </field>
+    </record>
+</odoo>

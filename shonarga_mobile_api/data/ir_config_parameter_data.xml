@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- True: the login code is returned in the API answer and written to the log,
+         so the app can be tested without an SMS provider. Never True in production. -->
+    <record id="param_otp_debug" model="ir.config_parameter">
+        <field name="key">shonarga_mobile_api.otp_debug</field>
+        <field name="value">False</field>
+    </record>
+    <!-- Generic HTTP SMS gateway, e.g. https://sms.example.com/send?to={phone}&amp;text={message} -->
+    <record id="param_sms_gateway_url" model="ir.config_parameter">
+        <field name="key">shonarga_mobile_api.sms_gateway_url</field>
+        <field name="value"></field>
+    </record>
+    <record id="param_subscription_lead_days" model="ir.config_parameter">
+        <field name="key">shonarga_mobile_api.subscription_lead_days</field>
+        <field name="value">1</field>
+    </record>
+    <record id="param_min_order_amount" model="ir.config_parameter">
+        <field name="key">shonarga_mobile_api.min_order_amount</field>
+        <field name="value">0</field>
+    </record>
+    <record id="param_order_cutoff_hour" model="ir.config_parameter">
+        <field name="key">shonarga_mobile_api.order_cutoff_hour</field>
+        <field name="value">20</field>
+    </record>
+</odoo>

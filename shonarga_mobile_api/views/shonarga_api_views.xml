@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="shonarga_api_token_view_list" model="ir.ui.view">
+        <field name="name">shonarga.api.token.list</field>
+        <field name="model">shonarga.api.token</field>
+        <field name="arch" type="xml">
+            <list create="False" edit="False">
+                <field name="partner_id"/>
+                <field name="device_name"/>
+                <field name="create_date" string="Logged in"/>
+                <field name="last_used_at"/>
+                <field name="expires_at"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_shonarga_api_token" model="ir.actions.act_window">
+        <field name="name">App Logins</field>
+        <field name="res_model">shonarga.api.token</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+</odoo>

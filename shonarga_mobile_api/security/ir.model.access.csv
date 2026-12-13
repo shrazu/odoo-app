@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_shonarga_subscription_user,shonarga.subscription user,model_shonarga_subscription,sales_team.group_sale_salesman,1,1,1,0
+access_shonarga_subscription_manager,shonarga.subscription manager,model_shonarga_subscription,sales_team.group_sale_manager,1,1,1,1
+access_shonarga_subscription_line_user,shonarga.subscription.line user,model_shonarga_subscription_line,sales_team.group_sale_salesman,1,1,1,1
+access_shonarga_subscription_skip_user,shonarga.subscription.skip user,model_shonarga_subscription_skip,sales_team.group_sale_salesman,1,1,1,1
+access_shonarga_api_token_manager,shonarga.api.token manager,model_shonarga_api_token,sales_team.group_sale_manager,1,1,0,1
+access_shonarga_otp_system,shonarga.otp system,model_shonarga_otp,base.group_system,1,0,0,1

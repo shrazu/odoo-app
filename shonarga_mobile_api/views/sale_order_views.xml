@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_order_form_shonarga" model="ir.ui.view">
+        <field name="name">sale.order.form.shonarga</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_shonarga_out_for_delivery" type="object"
+                        string="Out for Delivery"
+                        invisible="state != 'sale' or shonarga_out_for_delivery or not shonarga_source"/>
+            </xpath>
+            <xpath expr="//field[@name='payment_term_id']" position="after">
+                <field name="shonarga_source" invisible="not shonarga_source"/>
+                <field name="shonarga_delivery_date" invisible="not shonarga_source"/>
+                <field name="shonarga_delivery_slot" invisible="not shonarga_source"/>
+                <field name="shonarga_payment_method" invisible="not shonarga_source"/>
+                <field name="shonarga_subscription_id" invisible="not shonarga_subscription_id"/>
+                <field name="shonarga_out_for_delivery" invisible="not shonarga_source"/>
+                <field name="shonarga_app_status" invisible="not shonarga_source"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_sale_order_search_shonarga" model="ir.ui.view">
+        <field name="name">sale.order.search.shonarga</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[1]" position="before">
+                <filter string="From App" name="shonarga_from_app" domain="[('shonarga_source', '!=', False)]"/>
+                <filter string="Deliver Tomorrow" name="shonarga_tomorrow"
+                        domain="[('shonarga_delivery_date', '=', (context_today() + relativedelta(days=1)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+            </xpath>
+            <xpath expr="//search" position="inside">
+                <group>
+                    <filter string="Delivery Date" name="group_shonarga_delivery_date"
+                            context="{'group_by': 'shonarga_delivery_date:day'}"/>
+                    <filter string="Delivery Slot" name="group_shonarga_delivery_slot"
+                            context="{'group_by': 'shonarga_delivery_slot'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_shonarga_app_orders" model="ir.actions.act_window">
+        <field name="name">App Orders</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form,kanban</field>
+        <field name="domain">[('shonarga_source', '!=', False)]</field>
+        <field name="context">{'search_default_group_shonarga_delivery_date': 1}</field>
+    </record>
+</odoo>

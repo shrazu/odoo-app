@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_shonarga_root" name="Shonarga App" parent="sale.sale_menu_root" sequence="15"
+              groups="sales_team.group_sale_salesman"/>
+    <menuitem id="menu_shonarga_app_orders" name="App Orders" parent="menu_shonarga_root"
+              action="action_shonarga_app_orders" sequence="10"/>
+    <menuitem id="menu_shonarga_subscriptions" name="Milk Subscriptions" parent="menu_shonarga_root"
+              action="action_shonarga_subscription" sequence="20"/>
+    <menuitem id="menu_shonarga_tokens" name="App Logins" parent="menu_shonarga_root"
+              action="action_shonarga_api_token" sequence="90" groups="sales_team.group_sale_manager"/>
+</odoo>
