@@ -79,6 +79,28 @@ class TestShonargaApi(HttpCase):
         status, data = self._call('/me', token='not-a-token')
         self.assertEqual(status, 401)
 
+    def test_token_sliding_expiry_and_revoke(self):
+        data = self._login('01412345678', name='Rina')
+        token_rec = self.env['shonarga.api.token'].search(
+            [('partner_id', '=', data['customer']['id'])])
+        # Pretend it was last used long ago and expires soon.
+        token_rec.write({'last_used_at': fields.Datetime.now() - timedelta(days=80),
+                         'expires_at': fields.Datetime.now() + timedelta(days=10)})
+        status, _me = self._call('/me', token=data['token'])
+        self.assertEqual(status, 200)
+        self.assertGreater(token_rec.expires_at, fields.Datetime.now() + timedelta(days=89))
+
+        # Revoked from Odoo: the app must log in again.
+        token_rec.partner_id.action_shonarga_revoke_app_logins()
+        status, _me = self._call('/me', token=data['token'])
+        self.assertEqual(status, 401)
+
+        # Logout from the app also ends the token.
+        data = self._login('01412345678')
+        self._call('/auth/logout', {}, token=data['token'])
+        status, _me = self._call('/me', token=data['token'])
+        self.assertEqual(status, 401)
+
     def test_products_only_app_items(self):
         status, data = self._call('/products')
         self.assertEqual(status, 200)

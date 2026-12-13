@@ -43,10 +43,16 @@ class ShonargaApiToken(models.Model):
         now = fields.Datetime.now()
         if not record or record.expires_at < now:
             return self.env['res.partner']
-        # Write at most once an hour so reads stay cheap.
+        # Sliding expiry: each use moves the end date to "validity days from now".
+        # Written at most once an hour so reads stay cheap.
         if not record.last_used_at or record.last_used_at < now - timedelta(hours=1):
-            record.last_used_at = now
+            days = self.env['shonarga.otp']._int_param('token_validity_days', 90)
+            record.write({'last_used_at': now, 'expires_at': now + timedelta(days=days)})
         return record.partner_id
+
+    def action_revoke(self):
+        """Log the customer out of the app on this device (from Odoo)."""
+        self.write({'active': False})
 
     @api.model
     def revoke(self, token):

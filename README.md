@@ -12,7 +12,9 @@ Depends only on standard apps: Sales (`sale_management`), Inventory deliveries
 
 What it adds:
 
-- **Phone + OTP login** for customers, with app tokens (stored hashed, 90 days).
+- **Phone + OTP login** for customers. Each login gets an app token that lasts
+  90 days and is renewed for another 90 days whenever the customer uses the app
+  (sliding expiry). Odoo keeps only a hash of it. Logging out in the app ends it.
 - **"Available in App"** checkbox on products (Sales tab options) and an app sort order.
 - **App orders**: every app order is a normal Sales order with delivery date,
   delivery slot (morning/evening) and payment method (cash on delivery / online).
@@ -23,7 +25,8 @@ What it adds:
   A daily scheduled action creates one confirmed Sales order per delivery day,
   so delivery orders, invoices and stock stay standard Odoo.
 - **Out for Delivery** button on app orders, so the app can show that status.
-- **App Logins** list for managers to see and switch off customer logins.
+- **App Logins** (`Sales > Shonarga App > App Logins`, and an *App Logins* button
+  on the customer form) where a sales manager can log a customer out of the app.
 
 ### Login flow
 
@@ -119,6 +122,7 @@ odoo-bin -d test_db --addons-path=<odoo>/addons,<this repo> \
   -i shonarga_mobile_api --test-tags /shonarga_mobile_api --stop-after-init
 ```
 
-The tests cover login (new and returning customer, wrong code, bad token),
+The tests cover login (new and returning customer, wrong code, bad token,
+sliding token expiry, logout and log-out from Odoo),
 product list, cash and online orders, dues, order privacy between customers,
 cancelling, and the subscription flow (order creation, skip, pause, resume).

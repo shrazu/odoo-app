@@ -8,8 +8,26 @@ class ResPartner(models.Model):
 
     shonarga_app_customer = fields.Boolean(string='App Customer', copy=False)
     shonarga_token_ids = fields.One2many('shonarga.api.token', 'partner_id', string='App Tokens')
+    shonarga_token_count = fields.Integer(compute='_compute_shonarga_token_count')
     shonarga_subscription_ids = fields.One2many(
         'shonarga.subscription', 'partner_id', string='Milk Subscriptions')
+
+    def _compute_shonarga_token_count(self):
+        counts = dict(self.env['shonarga.api.token'].sudo()._read_group(
+            [('partner_id', 'in', self.ids)], ['partner_id'], ['__count']))
+        for partner in self:
+            partner.shonarga_token_count = counts.get(partner, 0)
+
+    def action_shonarga_view_app_logins(self):
+        self.ensure_one()
+        action = self.env['ir.actions.act_window']._for_xml_id(
+            'shonarga_mobile_api.action_shonarga_api_token')
+        action['domain'] = [('partner_id', '=', self.id), ('active', 'in', [True, False])]
+        return action
+
+    def action_shonarga_revoke_app_logins(self):
+        """Log the customer out of the app on every device."""
+        self.env['shonarga.api.token'].sudo().search([('partner_id', 'in', self.ids)]).action_revoke()
 
     def _shonarga_find_by_phone(self, phone):
         """Find the customer whose phone matches ``phone`` (normalized +8801...)."""
